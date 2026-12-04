@@ -29,7 +29,8 @@ export function supabaseUserDirectory(env: ServerEnv): UserDirectory {
     async invite(email, fullName) {
       const { data, error } = await supabaseAdmin().auth.admin.inviteUserByEmail(email, {
         data: { full_name: fullName },
-        redirectTo: `${env.APP_URL.split(',')[0]}/login`,
+        // Invitees land on the set-password page (the invite link signs them in without a password).
+        redirectTo: `${env.APP_URL.split(',')[0]}/reset-password`,
       });
       if (error || !data.user) throw new Error(error?.message ?? 'Invite failed');
       return { id: data.user.id };

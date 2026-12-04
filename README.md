@@ -76,6 +76,14 @@ npm run create-admin -- ceo@wellthyfy.in 'choose-a-strong-password' "Selvaganapa
 This creates (or finds) the Supabase Auth user and gives them an `admin` profile. Further users are invited from
 **Users** in the app (admin only); they receive a Supabase invite email and get the role you choose.
 
+**Forgotten password:** "Forgot password?" on the sign-in page emails a reset link that opens `/reset-password`
+(invite links land there too, so invitees choose a password). In Supabase → Authentication → URL Configuration, add
+`<app URL>/reset-password` (local and production) to **Redirect URLs**. Running `create-admin` again for an existing
+user also resets that user's password.
+
+**Keep-alive:** free Supabase projects pause after ~7 days idle. `.github/workflows/supabase-keepalive.yml` pings the
+project every two days; add repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` (Settings → Secrets → Actions).
+
 Roles: **admin** (everything incl. approve, send, settings, users) · **researcher** (organisations, contacts, research,
 drafts — cannot approve or send) · **viewer** (read-only).
 

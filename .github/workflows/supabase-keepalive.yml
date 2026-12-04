@@ -1,0 +1,46 @@
+name: Supabase keep-alive
+
+# Free Supabase projects pause after ~7 days without activity. This pings the project's
+# REST API (a real Postgres query) and Auth health endpoint every two days.
+# Repository secrets needed: SUPABASE_URL, SUPABASE_ANON_KEY (the public anon/publishable key).
+
+on:
+  schedule:
+    - cron: '17 3 */2 * *' # 03:17 UTC every second day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -u
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Set the SUPABASE_URL and SUPABASE_ANON_KEY repository secrets."
+            exit 1
+          fi
+          base="${SUPABASE_URL%/}"
+          fail=0
+          for path in "/rest/v1/profiles?select=id&limit=1" "/auth/v1/health"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 --retry 3 --retry-delay 10 \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              "$base$path" || true)
+            echo "$path -> HTTP $code"
+            # 2xx/4xx mean the project answered (RLS may refuse the anon key; the query still ran).
+            # 000 (no DNS/connection) or 5xx usually means the project is paused or down.
+            case "$code" in
+              000|5*) fail=1 ;;
+            esac
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::Supabase did not respond; the project may be paused. Restore it in the dashboard."
+            exit 1
+          fi
