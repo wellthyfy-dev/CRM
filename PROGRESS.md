@@ -344,3 +344,13 @@ Run in **dry_run** first, then repeat the email items in **live** to an internal
 - **Only official-domain addresses are saved when any exist**; otherwise (e.g. government colleges on Gmail) up to 5.
 - **ZeroBounce optional** (user decision): disabled by leaving `ZEROBOUNCE_API_KEY` empty; the gate then blocks only
   addresses already marked invalid.
+
+## Hosting cost and account recovery (2026-12-04)
+
+- **One Render service** (user decision): the API and worker now run in one Docker web service (`Dockerfile`,
+  `scripts/start-server.mjs`, `render.yaml`): one starter instance instead of two. Render's free instance type was
+  ruled out because it blocks outbound SMTP on ports 25/465/587 (Titan sends on 465).
+- **Supabase keep-alive**: `.github/workflows/supabase-keepalive.yml` pings the project every two days (free projects
+  pause after ~7 idle days). Needs repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
+- **Forgot password**: link on the sign-in page → Supabase reset email → `/reset-password`. Invite links also land
+  there so invitees choose a password. `create-admin` resets the password of an existing user.

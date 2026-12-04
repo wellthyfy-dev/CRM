@@ -1,4 +1,6 @@
-# Render Blueprint: API (Node web service) + worker (Docker background worker).
+# Render Blueprint: one Docker web service running the API and the background worker together
+# (scripts/start-server.mjs), to pay for a single instance. Free instances can't be used: Render blocks
+# outbound SMTP (ports 25/465/587) on them, and Titan sends on 465.
 # Secrets are marked sync: false — enter them in the Render dashboard, never in this file.
 envVarGroups:
   - name: wellthyfy-crm
@@ -65,25 +67,13 @@ envVarGroups:
 services:
   - type: web
     name: wellthyfy-crm-api
-    runtime: node
-    region: singapore
-    plan: starter
-    buildCommand: npm ci --include=dev && npm run build -w @wellthyfy/api
-    preDeployCommand: npm run db:migrate
-    startCommand: node --enable-source-maps apps/api/dist/index.js
-    healthCheckPath: /health
-    envVars:
-      - fromGroup: wellthyfy-crm
-      - key: NODE_VERSION
-        value: '22'
-
-  - type: worker
-    name: wellthyfy-crm-worker
     runtime: docker
     region: singapore
     plan: starter
-    dockerfilePath: ./apps/worker/Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
-    numInstances: 1 # must stay 1: sending is one-at-a-time
+    preDeployCommand: npm run db:migrate
+    healthCheckPath: /health
+    numInstances: 1 # must stay 1: the worker inside sends one email at a time
     envVars:
       - fromGroup: wellthyfy-crm

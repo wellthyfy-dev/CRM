@@ -107,7 +107,8 @@ data-deletion requests. See [PROGRESS.md](PROGRESS.md) for details and [SECURITY
 
 ## Deployment
 
-Target: **web on Vercel**, **api + worker on Render** (Singapore region, closest to India), **DB/auth/storage on
+Target: **web on Vercel**, **api + worker together in one Render service** (Singapore region, closest to India),
+**DB/auth/storage on
 Supabase** (Mumbai). Everything below uses `dry_run` until the first-day checklist is complete.
 
 ### 1. Supabase (production project)
@@ -123,14 +124,18 @@ Supabase** (Mumbai). Everything below uses `dry_run` until the first-day checkli
 
 ### 2. Render (api + worker)
 1. Push the repo to GitHub. In Render: **New → Blueprint**, select the repo; it reads [`render.yaml`](render.yaml)
-   and creates `wellthyfy-crm-api` (Node web service) and `wellthyfy-crm-worker` (Docker background worker, includes
-   `pg_dump` 17 for backups).
+   and creates the `wellthyfy-crm` environment group and **one** Docker web service, `wellthyfy-crm-api`, built from the
+   root [`Dockerfile`](Dockerfile). [`scripts/start-server.mjs`](scripts/start-server.mjs) runs the API and the worker
+   side by side in it (if either stops, the service restarts); the image includes `pg_dump` 17 for backups. One
+   starter instance (~$7/month) instead of two. The free instance type cannot be used: Render blocks outbound SMTP
+   (ports 25/465/587) on free services, so Titan sending would fail.
 2. Fill the `wellthyfy-crm` environment group (all `sync: false` values): `DATABASE_URL`, `SUPABASE_*`,
    `TITAN_USER`, `TITAN_PASSWORD`, `RESEND_API_KEY`, `RESEND_FROM`, `ALERT_EMAIL_TO`, `AI_PROVIDER`, `GEMINI_API_KEY`,
    `SERPER_API_KEY`, `ZEROBOUNCE_API_KEY`, `SENTRY_DSN`, `APP_URL` (the Vercel URL — used for CORS),
    `API_URL`. Leave `EMAIL_MODE=dry_run` for now.
-3. The API runs `npm run db:migrate` as its pre-deploy command and exposes `GET /health`. Keep the worker at **one**
-   instance.
+3. The service runs `npm run db:migrate` as its pre-deploy command and exposes `GET /health`. Keep it at **one**
+   instance (the worker sends one email at a time). Each process's heap is capped at 200 MB (`SERVER_HEAP_MB`) to fit
+   the 512 MB starter instance. `apps/worker/Dockerfile` still builds a standalone worker if you split them again.
 
 ### 3. Vercel (web)
 1. **New Project** → import the repo → **Root Directory: `apps/web`** (framework Next.js). [`apps/web/vercel.json`](apps/web/vercel.json)
@@ -149,7 +154,7 @@ only on Render — never on Vercel (only `NEXT_PUBLIC_*` values reach the browse
 Only after the first-day checklist below passes in `dry_run`:
 1. Settings → **Test Titan connection** shows IMAP pass and SMTP pass (and Drafts/Sent folders found).
 2. Approve one email to an internal test address; confirm the draft appears in Titan webmail → Drafts.
-3. On Render set `EMAIL_MODE=live` in the env group (both services restart). Settings shows "LIVE email".
+3. On Render set `EMAIL_MODE=live` in the env group (the service restarts). Settings shows "LIVE email".
 4. Start with Settings → daily cap 5 and hourly cap 2 for the first week, then raise gradually (Titan limits apply).
 
 ### 6. First-day checklist
