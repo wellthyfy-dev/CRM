@@ -63,6 +63,34 @@ describe('discovery job', () => {
   });
 });
 
+describe('discovery paging', () => {
+  it('keeps paging while Google returns ~10 results per page, and stops when a page adds nothing new', async () => {
+    const pageOf = (n: number) =>
+      Array.from({ length: 10 }, (_, i) => ({
+        title: `College ${n}-${i}`,
+        link: `https://c${n}x${i}.ac.in/`,
+      }));
+    let call = 0;
+    const original = h.deps.searcher;
+    h.deps.searcher = {
+      configured: true,
+      async search() {
+        call++;
+        return call <= 3 ? pageOf(call) : pageOf(1); // pages 1-3 new, then repeats
+      },
+    };
+    try {
+      const run = await newRun(50);
+      await runDiscovery(h.deps, run.id);
+      const [after] = await h.handle.db.select().from(discoveryRuns).where(eq(discoveryRuns.id, run.id));
+      expect(after!.resultsCount).toBe(30);
+      expect(after!.searchesUsed).toBeLessThan(10);
+    } finally {
+      h.deps.searcher = original;
+    }
+  });
+});
+
 describe('proposal email send', () => {
   it('attaches the PDF, marks the proposal sent and moves the stage to proposal_sent', async () => {
     const { email, org } = await seedEmail(h, { status: 'queued' });

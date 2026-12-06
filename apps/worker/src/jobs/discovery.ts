@@ -16,8 +16,11 @@ import {
 } from '@wellthyfy/shared/server';
 import type { JobDefinition, WorkerDeps } from '../runtime';
 
-const PAGES_PER_QUERY = 3;
-const RESULTS_PER_SEARCH = 20;
+// Google (via Serper) returns about 10 organic results per page whatever `num` asks for, so page through instead.
+const PAGES_PER_QUERY = 5;
+const RESULTS_PER_SEARCH = 10;
+/** Upper bound on searches (credits) one discovery run may use. */
+const MAX_SEARCHES_PER_RUN = 25;
 
 export async function searchesThisMonth(db: Db, now: Date): Promise<number> {
   const [row] = await db
@@ -64,10 +67,13 @@ export async function runDiscovery(deps: WorkerDeps, runId: string): Promise<voi
           note = 'Monthly search limit reached';
           break outer;
         }
+        if (searches >= MAX_SEARCHES_PER_RUN) break outer;
         const results = await deps.searcher.search(q, { num: RESULTS_PER_SEARCH, page });
         searches++;
-        found.push(...filterSearchResults(results, q, existing, seen));
-        if (found.length >= p.maxResults || results.length < RESULTS_PER_SEARCH) break;
+        const fresh = filterSearchResults(results, q, existing, seen);
+        found.push(...fresh);
+        // Stop paging this query when it runs dry: no results, or a page with nothing new.
+        if (found.length >= p.maxResults || results.length === 0 || fresh.length === 0) break;
       }
       if (found.length >= p.maxResults) break;
     }

@@ -55,6 +55,11 @@ export const EXCLUDED_DOMAINS = [
   'mapsofindia.com',
   'yellowpages.in',
   'asklaila.com',
+  'mbbscouncil.com',
+  'collegebatch.com',
+  'targetstudy.com',
+  'indiastudychannel.com',
+  'edufever.com',
 ] as const;
 
 const EXCLUDED_PATTERNS = [
@@ -66,7 +71,11 @@ const EXCLUDED_PATTERNS = [
   /review/,
   /blogspot\./,
   /wordpress\.com$/,
+  /-dt\.gov\.in$/, // NIC district portals: lists of institutions, not an institution
 ];
+
+/** Titles of ranking/list pages rather than an organisation's own site. */
+const LIST_TITLE = /^(list of|top \d+|\d+ (best|top)\b)/i;
 
 export function isExcludedDomain(domain: string): boolean {
   const d = domain.toLowerCase();
@@ -110,6 +119,7 @@ export function filterSearchResults(
   for (const r of results) {
     const domain = normaliseDomain(r.link);
     if (!domain || isExcludedDomain(domain) || existingDomains.has(domain) || seen.has(domain)) continue;
+    if (LIST_TITLE.test(r.title.trim())) continue;
     seen.add(domain);
     let website = r.link;
     try {
@@ -154,8 +164,23 @@ export function buildDiscoveryQueries(p: {
     p.orgType === 'college_university'
       ? [`${base} official website`, `${base} placement cell`]
       : [`${base} official website`, `${base} sales team head office`];
-  return [base, ...extra];
+  // Segment "Any": also search each segment by name, so results are not limited to the top hits for "college".
+  const perSegment = p.segment
+    ? []
+    : (p.orgType === 'college_university' ? ANY_COLLEGE_TERMS : ANY_COMPANY_TERMS).map(
+        (term) => `${term}${kw} in ${where}`,
+      );
+  return [base, ...perSegment, ...extra];
 }
+
+const ANY_COLLEGE_TERMS = [
+  'arts and science college',
+  'engineering college',
+  'MBA college',
+  'university',
+  'polytechnic college',
+];
+const ANY_COMPANY_TERMS = ['FMCG company', 'pharmaceutical company', 'manufacturing company', 'B2B startup'];
 
 export function describeDiscovery(p: {
   orgType: OrgType;

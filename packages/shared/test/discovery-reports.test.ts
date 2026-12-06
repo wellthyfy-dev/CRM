@@ -45,6 +45,31 @@ describe('discovery filtering', () => {
     expect(qs).toHaveLength(3);
     expect(nameFromTitle('Welcome to ABC Foods - Official Website')).toBe('ABC Foods');
   });
+
+  it('searches each college segment by name when the segment is Any', () => {
+    const qs = buildDiscoveryQueries({ orgType: 'college_university', state: 'Puducherry' });
+    expect(qs[0]).toBe('college in Puducherry');
+    expect(qs).toContain('engineering college in Puducherry');
+    expect(qs).toContain('arts and science college in Puducherry');
+    expect(qs.length).toBeGreaterThan(5);
+  });
+
+  it('drops list pages and district portals', () => {
+    const out = filterSearchResults(
+      [
+        { title: 'List of Medical Colleges in 2026 for Puducherry', link: 'https://example-list.in/' },
+        { title: 'Top 10 Engineering Colleges', link: 'https://ranker.in/x' },
+        { title: 'Colleges/Universities', link: 'https://puducherry-dt.gov.in/colleges' },
+        {
+          title: 'Raak College: Best Engineering Colleges in Pondicherry',
+          link: 'https://www.raakengg.edu.in/',
+        },
+      ],
+      'q',
+      new Set(),
+    );
+    expect(out.map((c) => c.domain)).toEqual(['raakengg.edu.in']);
+  });
 });
 
 describe('reports', () => {

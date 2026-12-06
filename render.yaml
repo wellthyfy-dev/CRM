@@ -1,9 +1,18 @@
 # Render Blueprint: one Docker web service running the API and the background worker together
 # (scripts/start-server.mjs), to pay for a single instance. Free instances can't be used: Render blocks
 # outbound SMTP (ports 25/465/587) on them, and Titan sends on 465.
-# Secrets are marked sync: false — enter them in the Render dashboard, never in this file.
-envVarGroups:
-  - name: wellthyfy-crm
+# Secrets are marked sync: false: Render asks for them when the Blueprint is created. Never put them in this file.
+services:
+  - type: web
+    name: wellthyfy-crm-api
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    preDeployCommand: npm run db:migrate
+    healthCheckPath: /health
+    numInstances: 1 # must stay 1: the worker inside sends one email at a time
     envVars:
       - key: NODE_ENV
         value: production
@@ -60,20 +69,4 @@ envVarGroups:
       - key: SENTRY_ENVIRONMENT
         value: production
       - key: APP_URL
-        sync: false # e.g. https://crm.wellthyfy.in
-      - key: API_URL
-        sync: false # e.g. https://wellthyfy-crm-api.onrender.com
-
-services:
-  - type: web
-    name: wellthyfy-crm-api
-    runtime: docker
-    region: singapore
-    plan: starter
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    preDeployCommand: npm run db:migrate
-    healthCheckPath: /health
-    numInstances: 1 # must stay 1: the worker inside sends one email at a time
-    envVars:
-      - fromGroup: wellthyfy-crm
+        value: https://crm-wellthyfy.vercel.app # web URL(s) for CORS, comma-separated
