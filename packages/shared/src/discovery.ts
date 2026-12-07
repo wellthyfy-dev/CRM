@@ -72,10 +72,55 @@ const EXCLUDED_PATTERNS = [
   /blogspot\./,
   /wordpress\.com$/,
   /-dt\.gov\.in$/, // NIC district portals: lists of institutions, not an institution
+  /\.nic\.in$/, // NIC-hosted government portals (districts, departments)
 ];
 
 /** Titles of ranking/list pages rather than an organisation's own site. */
-const LIST_TITLE = /^(list of|top \d+|\d+ (best|top)\b)/i;
+const LIST_TITLE = /^(list of|top \d+|\d+ (best|top)\b)|\b(rankings?|directory|list of)\b/i;
+
+/**
+ * Words that describe a kind of organisation or a list, not one particular organisation. A name made only of these
+ * (plus words from the search itself, such as the state) is a category or list page: "Colleges", "College Names",
+ * "Government Colleges", "Colleges/Universities", "Pharma Companies in Chennai".
+ */
+const GENERIC_WORDS = new Set(
+  (
+    'college colleges university universities institute institutes institution institutions educational education ' +
+    'school schools polytechnic polytechnics academy academies campus campuses government govt private aided ' +
+    'autonomous affiliated self financing deemed state central district list lists names name all top best ' +
+    'leading popular famous rank ranking rankings directory details information info contact contacts address ' +
+    'addresses admission admissions course courses engineering arts science sciences commerce management mba ' +
+    'business medical nursing law pharmacy technology technical women men company companies firm firms ' +
+    'manufacturer manufacturers supplier suppliers distributor distributors industry industries fmcg otc pharma ' +
+    'pharmaceutical pharmaceuticals startup startups b2b consumer healthcare products services ltd limited pvt ' +
+    'india indian in of the and for at with a an to near'
+  ).split(' '),
+);
+
+/** True when a name is only generic words (or words from the search query), i.e. not one specific organisation. */
+export function isGenericName(name: string, query = ''): boolean {
+  const fromQuery = new Set(query.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+  const words = name.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  return words.every((w) => GENERIC_WORDS.has(w) || fromQuery.has(w) || /^\d+$/.test(w));
+}
+
+const ACADEMIC_DOMAIN = /\.(ac|edu)\.in$|\.edu$/;
+const PLURAL_OR_LIST =
+  /\b(colleges|universities|institutes|institutions|schools|companies|names|list|rankings?)\b/i;
+
+/**
+ * A generic-sounding name is still one organisation when it is singular and on an academic domain:
+ * "Government Arts College, Coimbatore" on gacbe.ac.in.
+ */
+function isListPageName(name: string, domain: string, query: string): boolean {
+  if (!isGenericName(name, query)) return false;
+  return !(ACADEMIC_DOMAIN.test(domain) && !PLURAL_OR_LIST.test(name));
+}
+
+/** A snippet naming many institutions ("X College, Y College, Z College, …") belongs to a list page. */
+function snippetListsMany(snippet: string): boolean {
+  return (snippet.match(/\b(college|university)\b/gi) ?? []).length >= 4;
+}
 
 export function isExcludedDomain(domain: string): boolean {
   const d = domain.toLowerCase();
@@ -119,7 +164,11 @@ export function filterSearchResults(
   for (const r of results) {
     const domain = normaliseDomain(r.link);
     if (!domain || isExcludedDomain(domain) || existingDomains.has(domain) || seen.has(domain)) continue;
-    if (LIST_TITLE.test(r.title.trim())) continue;
+    const name = nameFromTitle(r.title);
+    const snippet = r.snippet ?? '';
+    // Keep only pages that are one specific organisation's own site, not lists, rankings or category pages.
+    if (LIST_TITLE.test(r.title.trim()) || isListPageName(name, domain, query) || snippetListsMany(snippet))
+      continue;
     seen.add(domain);
     let website = r.link;
     try {
@@ -127,7 +176,7 @@ export function filterSearchResults(
     } catch {
       /* keep link */
     }
-    out.push({ name: nameFromTitle(r.title), website, domain, snippet: r.snippet ?? '', query });
+    out.push({ name, website, domain, snippet, query });
   }
   return out;
 }

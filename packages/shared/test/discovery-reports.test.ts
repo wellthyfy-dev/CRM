@@ -70,6 +70,45 @@ describe('discovery filtering', () => {
     );
     expect(out.map((c) => c.domain)).toEqual(['raakengg.edu.in']);
   });
+
+  it('keeps one specific organisation and drops category, ranking and list pages', () => {
+    const q = 'college in kerala';
+    const out = filterSearchResults(
+      [
+        { title: 'Government Colleges', link: 'http://collegiateedu.kerala.gov.in/' },
+        { title: 'kirf rankings 2024', link: 'https://kirf.kshec.org/' },
+        { title: 'College Names', link: 'https://kpcma.org/' },
+        { title: 'Colleges', link: 'https://ecounselling.utl.gov.in/' },
+        { title: 'Colleges', link: 'https://idukki.nic.in/colleges' },
+        { title: 'Colleges in Kerala - Admissions', link: 'https://somesite.in/' },
+        {
+          title: 'Home',
+          link: 'https://listsite.org/',
+          snippet: 'Keralavarma College, Thrissur. Thomas College, Palai. MES College. BCM College.',
+        },
+        { title: 'Government Arts College, Coimbatore', link: 'https://gacbe.ac.in/' },
+        { title: 'St. Thomas College, Thrissur | Official Website', link: 'https://stthomas.ac.in/' },
+        { title: 'Mar Athanasius College of Engineering', link: 'https://mace.ac.in/' },
+      ],
+      q,
+      new Set(),
+    );
+    expect(out.map((c) => c.domain)).toEqual(['gacbe.ac.in', 'stthomas.ac.in', 'mace.ac.in']);
+  });
+
+  it('drops generic company list pages but keeps named companies', () => {
+    const out = filterSearchResults(
+      [
+        { title: 'Pharma Companies in Chennai', link: 'https://pharmalist.in/' },
+        { title: 'Top FMCG Companies', link: 'https://fmcgguide.in/' },
+        { title: 'Sun Pharmaceutical Industries Ltd', link: 'https://sunpharma.com/' },
+        { title: 'ABC Foods Pvt Ltd – Home', link: 'https://abcfoods.co.in/' },
+      ],
+      'pharmaceutical company in Chennai Tamil Nadu',
+      new Set(),
+    );
+    expect(out.map((c) => c.domain)).toEqual(['sunpharma.com', 'abcfoods.co.in']);
+  });
 });
 
 describe('reports', () => {
