@@ -50,6 +50,48 @@ export async function seed(db: Db): Promise<{ templates: number; programmes: num
   return { templates: templateCount, programmes: programmeCount };
 }
 
+/**
+ * Bring existing templates in line with SEED_TEMPLATES (used when the standard wording changes).
+ * A changed template gets the next version number and a template_versions row, so emails already drafted
+ * or sent keep pointing at the wording they used. Missing templates are inserted. Returns the changed keys.
+ */
+export async function syncSeedTemplates(db: Db): Promise<string[]> {
+  const changed: string[] = [];
+  for (const t of SEED_TEMPLATES) {
+    const active = t.active ?? true;
+    const [row] = await db.select().from(templates).where(eq(templates.key, t.key));
+    if (!row) {
+      const [created] = await db
+        .insert(templates)
+        .values({ ...t, active, version: 1 })
+        .returning({ id: templates.id });
+      await db
+        .insert(templateVersions)
+        .values({ templateId: created!.id, version: 1, subject: t.subject, body: t.body });
+      changed.push(t.key);
+      continue;
+    }
+    const wordingChanged = row.subject !== t.subject || row.body !== t.body;
+    const metaChanged =
+      row.name !== t.name ||
+      row.active !== active ||
+      [...row.segments].sort().join(',') !== [...t.segments].sort().join(',');
+    if (!wordingChanged && !metaChanged) continue;
+    const version = wordingChanged ? row.version + 1 : row.version;
+    await db
+      .update(templates)
+      .set({ name: t.name, segments: t.segments, subject: t.subject, body: t.body, active, version })
+      .where(eq(templates.id, row.id));
+    if (wordingChanged) {
+      await db
+        .insert(templateVersions)
+        .values({ templateId: row.id, version, subject: t.subject, body: t.body });
+    }
+    changed.push(t.key);
+  }
+  return changed;
+}
+
 export async function getTemplateByKey(db: Db, key: string) {
   const [row] = await db.select().from(templates).where(eq(templates.key, key));
   return row ?? null;

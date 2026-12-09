@@ -13,7 +13,7 @@ test.describe('approval by role', () => {
     await page.goto(`/organisations/${org.id}`);
     await page.getByRole('tab', { name: /Contacts/ }).click();
     await page.getByRole('button', { name: 'Create email' }).click();
-    await expect(page.getByLabel('Subject')).toHaveValue(/Training Proposal/);
+    await expect(page.getByLabel('Subject')).toHaveValue(/Proposal/);
     await expect(page.getByLabel('Body')).toHaveValue(/simply reply STOP\.$/);
     await page.getByRole('button', { name: 'Save & submit for approval' }).click();
     await expect(page).toHaveURL(/\/emails\//);

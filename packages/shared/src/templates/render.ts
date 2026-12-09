@@ -74,20 +74,21 @@ export function unknownMergeFields(template: string): string[] {
   return findMergeFields(template).filter((f) => !(MERGE_FIELDS as readonly string[]).includes(f));
 }
 
-/** Auto-selection ported from the reference script, per segment. The user may override. */
+/** Template per segment (the four Word templates in public/email-temp). The user may override. */
 export function selectTemplateKey(segment: Segment): string {
   switch (segment) {
     case 'fmcg':
     case 'otc':
     case 'pharma':
-      return TEMPLATE_KEYS.companySales;
     case 'startup_b2b':
     case 'other_company':
-      return TEMPLATE_KEYS.companyStartup;
+      return TEMPLATE_KEYS.companySales; // corporate wellness partnership
     case 'mba_commerce':
       return TEMPLATE_KEYS.collegeMba;
-    default:
+    case 'arts_science':
       return TEMPLATE_KEYS.collegeGeneral;
+    default:
+      return TEMPLATE_KEYS.collegeUniversity; // engineering, other colleges and universities
   }
 }
 

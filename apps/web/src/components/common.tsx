@@ -63,7 +63,7 @@ export function ErrorMessage({ error }: { error: unknown }) {
   const details =
     error instanceof ApiError ? (error.body.details as Record<string, string> | undefined) : undefined;
   return (
-    <div className="rounded-md bg-red-50 p-2 text-sm text-red-800" role="alert">
+    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
       {message}
       {details?.kind === 'organisation' && details.existingId && (
         <>

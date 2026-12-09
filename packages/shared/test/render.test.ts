@@ -43,51 +43,50 @@ describe('seed templates', () => {
         optOutLine: DEFAULT_OPT_OUT_LINE,
       });
       expect(r.body.endsWith(DEFAULT_OPT_OUT_LINE)).toBe(true);
-      expect(r.body).toContain('Dear Dr. Meena Sir/Madam,');
+      expect(r.body).toMatch(/^(Dear|Respected) Dr\. Meena/);
       expect(r.body).not.toMatch(/\{\{|\}\}/);
     }
   });
-  it('COMPANY_SALES subject includes the organisation', () => {
+  it('COMPANY_SALES is the corporate wellness pitch and names the organisation', () => {
     const t = SEED_TEMPLATES.find((x) => x.key === 'COMPANY_SALES')!;
-    expect(renderEmail(t, { organisationName: 'Acme FMCG', optOutLine: 'STOP' }).subject).toBe(
-      'Customised Sales Training Proposal | Acme FMCG',
+    const r = renderEmail(t, { organisationName: 'Acme FMCG', optOutLine: 'STOP' });
+    expect(r.subject).toBe(
+      'Corporate Wellness Partnership – Complimentary One-Day Employee Wellness Camp | Acme FMCG',
     );
+    expect(r.body).toContain('ONE-DAY COMPLIMENTARY EMPLOYEE WELLNESS AWARENESS CAMP');
+    expect(r.body).toContain('Team Wellthyfy');
+    expect(r.body.endsWith('STOP')).toBe(true);
   });
-  it('includes training need, duration and personalisation when present', () => {
-    const t = SEED_TEMPLATES.find((x) => x.key === 'COLLEGE_GENERAL')!;
-    const vars = buildMergeVars({
-      organisation: { name: 'X College' },
-      contact: { fullName: '', designation: 'Principal' },
-      research: {
-        trainingNeed: 'placement readiness',
-        durationFormat: 'Half-day',
-        personalisationNote: 'New MBA block opened',
-      },
-      programme: { name: 'Campus to Career' },
-      settings: { signature: 'SIG', optOutLine: 'OPT' },
-    });
-    const r = renderEmail(t, vars);
-    expect(r.body).toContain('Dear Sir/Madam,');
-    expect(r.body).toContain('placement readiness');
-    expect(r.body).toContain('(Half-day)');
-    expect(r.body).toContain('New MBA block opened');
-    expect(r.body).toContain('"Campus to Career"');
+  it('college templates greet by name or Sir/Madam and name the institution', () => {
+    for (const key of ['COLLEGE_GENERAL', 'COLLEGE_MBA', 'COLLEGE_UNIVERSITY']) {
+      const t = SEED_TEMPLATES.find((x) => x.key === key)!;
+      const vars = buildMergeVars({
+        organisation: { name: 'X College' },
+        contact: { fullName: '', designation: 'Principal' },
+        settings: { signature: 'SIG', optOutLine: 'OPT' },
+      });
+      const r = renderEmail(t, vars);
+      expect(r.body.startsWith('Respected Sir/Madam,')).toBe(true);
+      expect(r.body).toContain('X College');
+      expect(r.body).toContain('22 years');
+      expect(r.body).toMatch(/SIG\n\nOPT$/);
+    }
   });
 });
 
-describe('selectTemplateKey (ported from the .gs logic)', () => {
+describe('selectTemplateKey', () => {
   it('maps every segment', () => {
     const map = Object.fromEntries(SEGMENTS.map((s) => [s, selectTemplateKey(s)]));
     expect(map).toEqual({
       arts_science: 'COLLEGE_GENERAL',
-      engineering: 'COLLEGE_GENERAL',
+      engineering: 'COLLEGE_UNIVERSITY',
       mba_commerce: 'COLLEGE_MBA',
-      other_college: 'COLLEGE_GENERAL',
+      other_college: 'COLLEGE_UNIVERSITY',
       fmcg: 'COMPANY_SALES',
       otc: 'COMPANY_SALES',
       pharma: 'COMPANY_SALES',
-      startup_b2b: 'COMPANY_STARTUP',
-      other_company: 'COMPANY_STARTUP',
+      startup_b2b: 'COMPANY_SALES',
+      other_company: 'COMPANY_SALES',
     });
   });
 });

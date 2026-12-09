@@ -24,6 +24,7 @@
     "db:generate": "npm run db:generate -w @wellthyfy/shared",
     "db:migrate": "npm run db:migrate -w @wellthyfy/shared",
     "db:seed": "npm run db:seed -w @wellthyfy/shared",
+    "templates:sync": "npm run templates:sync -w @wellthyfy/shared",
     "create-admin": "npm run create-admin -w @wellthyfy/api --"
   },
   "devDependencies": {

@@ -17,7 +17,7 @@ export function Field({
 }) {
   return (
     <label className={cn('grid gap-1.5', className)}>
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-sm font-medium text-foreground/90">{label}</span>
       {children}
       {hint && !error && <span className="text-xs text-muted-foreground">{hint}</span>}
       {error && <span className="text-xs text-destructive">{error}</span>}

@@ -8,7 +8,9 @@ import {
   profiles,
   settings,
   suppress,
+  syncSeedTemplates,
   templates,
+  templateVersions,
   type DbHandle,
 } from '../src/server';
 import { createTestDb } from '../src/server/testing';
@@ -75,11 +77,30 @@ describe('database', () => {
     expect(keys).toEqual([
       'COLLEGE_GENERAL',
       'COLLEGE_MBA',
+      'COLLEGE_UNIVERSITY',
       'COMPANY_SALES',
       'COMPANY_STARTUP',
       'FOLLOW_UP_1',
       'FOLLOW_UP_2',
     ]);
+  });
+
+  it('syncs stored templates to the standard wording with a new version', async () => {
+    const [before] = await h.db.select().from(templates).where(eq(templates.key, 'COLLEGE_MBA'));
+    await h.db
+      .update(templates)
+      .set({ subject: 'Old subject', body: 'Old body', version: 3 })
+      .where(eq(templates.id, before!.id));
+    expect(await syncSeedTemplates(h.db)).toEqual(['COLLEGE_MBA']);
+    const [after] = await h.db.select().from(templates).where(eq(templates.id, before!.id));
+    expect(after!.version).toBe(4);
+    expect(after!.subject).toBe(before!.subject);
+    const versions = await h.db
+      .select()
+      .from(templateVersions)
+      .where(eq(templateVersions.templateId, before!.id));
+    expect(versions.map((v) => v.version)).toContain(4);
+    expect(await syncSeedTemplates(h.db)).toEqual([]);
   });
 
   it('auto-generates WF- record ids', async () => {

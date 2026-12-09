@@ -61,7 +61,7 @@ describe('discovery contact finder', () => {
       threadId: r.emailId,
       submittedBy: ADMIN_ID,
     });
-    expect(email!.body).toContain('Dear Sir/Madam,');
+    expect(email!.body).toContain('Respected Sir/Madam,');
     expect(email!.body).toMatch(/opt|unsubscribe|STOP/i);
     // Approval is still required: the send gate refuses it until an admin approves.
     const gate = await checkSendGate(h.handle.db, email!.id, {

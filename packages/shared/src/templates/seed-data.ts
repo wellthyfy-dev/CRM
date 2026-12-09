@@ -1,8 +1,8 @@
 import type { ProgrammeAudience, Segment, TemplateKind } from '../constants';
 import { TEMPLATE_KEYS } from '../constants';
 
-// The four first-contact templates come from the reference workbook's Templates sheet, converted to merge
-// fields. Optional lines from the reference script's buildBody_ are included as conditional sections.
+// First-contact templates follow the four Word documents in public/email-temp (Arts and Science College,
+// MBA Colleges, Universities, Companys), converted to plain-text emails with merge fields.
 
 export interface SeedTemplate {
   key: string;
@@ -11,77 +11,199 @@ export interface SeedTemplate {
   kind: TemplateKind;
   subject: string;
   body: string;
+  /** false = kept for history but no longer chosen automatically. */
+  active?: boolean;
 }
 
 const GREETING = 'Dear {{#contactName}}{{contactName}} {{/contactName}}Sir/Madam,';
+const RESPECTED =
+  'Respected {{#contactName}}{{contactName}}{{/contactName}}{{^contactName}}Sir/Madam{{/contactName}},';
 const CLOSING = '{{signature}}\n\n{{optOutLine}}';
 
 export const SEED_TEMPLATES: SeedTemplate[] = [
   {
     key: TEMPLATE_KEYS.collegeGeneral,
-    name: 'College / University — general',
-    segments: ['arts_science', 'engineering', 'other_college'],
+    name: 'Arts & Science colleges',
+    segments: ['arts_science'],
     kind: 'first_contact',
-    subject: 'Training Proposal | Career Readiness & Employability Skills for Students',
-    body: `${GREETING}
+    subject:
+      'Proposal for Campus-to-Career – Industry-Ready Skills & Employability Training for Arts and Science Students',
+    body: `${RESPECTED}
 
-Greetings from Wellthyfy Lifestyle Ventures.
+Greetings from Wellthyfy Lifestyle Ventures Pvt. Ltd.
 
-I am reaching out to explore a customised training programme for students at {{organisationName}}. With 22+ years of corporate experience in sales, marketing, distribution and team leadership, I aim to help students connect academic learning with workplace expectations.
+Academic knowledge provides the foundation for a career. Communication, practical business understanding and professional skills help students convert that knowledge into meaningful career opportunities.
 
-{{#trainingNeed}}Based on the potential focus area — {{trainingNeed}} — {{/trainingNeed}}Suggested areas include communication and presentation skills, interview readiness, campus-to-corporate transition, career opportunities across industries, business development and leadership.{{#programmeName}} A suitable programme would be "{{programmeName}}".{{/programmeName}} Content and duration can be tailored to departmental priorities, from a one-hour session to a full-day or multi-day programme{{#durationFormat}} ({{durationFormat}}){{/durationFormat}}.
+In today's competitive employment environment, Arts and Science graduates have career opportunities across diverse sectors, including Banking and Financial Services, FMCG, Pharmaceuticals, IT & ITES, Sales and Marketing, Human Resources, Business Development, Customer Relationship Management, Education, Entrepreneurship and Administration.
 
-{{#personalisationNote}}A relevant point for your institution: {{personalisationNote}}
+To help students understand these opportunities and prepare themselves for the professional world, I propose conducting "Wellthyfy Campus to Career – Industry-Ready Skills for the Real World" at {{organisationName}}.
 
-{{/personalisationNote}}If relevant to your current plans, I would be pleased to share a detailed proposal.
+With over 22 years of corporate experience across reputed organisations, including Hindustan Unilever, Himalaya Wellness, Indo National (Nippo), Piramal Pharma and P&G distribution, I bring practical experience in Sales, Marketing, Business Development, Distribution Management, Customer Management and Team Leadership.
+
+The proposed training programme will help students:
+• Understand career opportunities across industries based on their academic qualifications.
+• Develop professional communication, English-speaking confidence and presentation skills.
+• Improve resume preparation, interview skills and group discussion performance.
+• Explore career opportunities in Banking, FMCG, Pharma, IT & ITES, Sales, Marketing, HR and Business Development.
+• Understand corporate culture, workplace expectations and professional behaviour.
+• Develop teamwork, leadership, problem-solving and decision-making skills.
+• Gain practical exposure to business operations, customer handling and sales activities.
+• Understand entrepreneurship, self-employment and emerging career opportunities.
+• Use digital productivity tools and AI applications for professional development.
+
+The training will be designed for students from different departments, with practical examples, interactive activities, real-world business situations and career-oriented exercises rather than conventional classroom lectures.
+
+We can offer career awareness sessions, one-day employability workshops, multi-day professional development programmes and structured training engagements, customised according to the institution's requirements and student strength.
+
+I would welcome an opportunity to meet with you and discuss how this initiative can complement your institution's placement activities and contribute to the overall career development of its students.
+
+Thank you for your valuable time and consideration. I look forward to the opportunity to associate with your esteemed institution.
 
 ${CLOSING}`,
   },
   {
     key: TEMPLATE_KEYS.collegeMba,
-    name: 'MBA / Commerce',
+    name: 'MBA / Commerce colleges',
     segments: ['mba_commerce'],
     kind: 'first_contact',
-    subject: 'Training Proposal | Sales, Marketing & Business Readiness for MBA Students',
-    body: `${GREETING}
+    subject: 'Proposal for Industry-Oriented Management Training for MBA Students | {{organisationName}}',
+    body: `${RESPECTED}
 
-Greetings from Wellthyfy Lifestyle Ventures.
+Greetings from Wellthyfy Lifestyle Ventures Pvt. Ltd.
 
-I would like to propose a practical, industry-oriented session for {{organisationName}}, focused on how sales, marketing and business development work in real organisations.
+Management education becomes more powerful when classroom concepts meet real business challenges.
 
-{{#trainingNeed}}Based on the potential focus area — {{trainingNeed}} — {{/trainingNeed}}Possible modules include sales career opportunities, customer understanding, communication, negotiation, distribution and channel management, interview readiness and leadership.{{#programmeName}} A suitable programme would be "{{programmeName}}".{{/programmeName}} We can customise the session for MBA/Commerce students and offer one-hour, half-day, full-day or multi-day formats{{#durationFormat}} ({{durationFormat}}){{/durationFormat}}.
+MBA students learn marketing, finance, human resources, operations and strategy. However, succeeding in the corporate world also requires commercial judgement, customer understanding, communication, negotiation, execution and the ability to lead people.
 
-{{#personalisationNote}}A relevant point for your institution: {{personalisationNote}}
+With over 22 years of hands-on corporate experience in Sales, Marketing, Distribution Management and Business Leadership, I propose partnering with {{organisationName}} to deliver practical, industry-oriented training programs for MBA students.
 
-{{/personalisationNote}}May I share a detailed proposal for your consideration?
+My professional journey across Hindustan Unilever, Himalaya Wellness, Indo National (Nippo), Piramal Pharma and P&G distribution has provided exposure to business planning, market development, distribution strategy, team management, performance improvement and customer-oriented execution.
+
+Through Wellthyfy Campus to Career, we can offer customized programs such as:
+• Sales & Business Development Excellence: Understanding revenue generation, customer acquisition and commercial growth.
+• Marketing Strategy in Practice: Connecting marketing concepts with market realities, channels, customers and competition.
+• Negotiation & Influencing Skills: Developing confidence in business discussions and stakeholder management.
+• Communication & Executive Presentations: Presenting ideas clearly, professionally and persuasively.
+• Corporate Readiness & Interview Preparation: Preparing students for management trainee and other entry-level management opportunities.
+• Leadership & Team Performance: Building ownership, accountability, decision-making and team effectiveness.
+• AI & Digital Productivity for Managers: Exploring practical ways to improve research, analysis, communication and workplace productivity.
+
+The sessions can incorporate industry scenarios, business cases, role-plays, simulations and problem-solving exercises. Programs can be delivered as guest sessions, one-day management workshops, multi-day modules or longer-term training engagements.
+
+My objective is to complement academic learning with practical managerial perspectives and help students understand what effective business performance looks like beyond the classroom.
+
+I would appreciate an opportunity to meet with you and explore a customized training partnership that supports your students' professional development and corporate readiness.
+
+Thank you for your time and consideration.
+
+${CLOSING}`,
+  },
+  {
+    key: TEMPLATE_KEYS.collegeUniversity,
+    name: 'Universities, engineering & other colleges',
+    segments: ['engineering', 'other_college'],
+    kind: 'first_contact',
+    subject:
+      'Proposal for Career Development, Employability & Industry-Readiness Training | {{organisationName}}',
+    body: `${RESPECTED}
+
+Greetings from Wellthyfy Lifestyle Ventures Pvt. Ltd.
+
+I am writing to explore an opportunity to collaborate with {{organisationName}} on a structured Career Development, Employability and Industry-Readiness Training Initiative for students across Arts, Science, Engineering, Management and other disciplines.
+
+As the employment landscape evolves, students need to complement their academic qualifications with practical career awareness, communication, professional effectiveness, business understanding and the ability to adapt to changing workplace expectations.
+
+Through Wellthyfy Campus to Career – Industry-Ready Skills for the Real World, we aim to bridge the gap between academic learning and workplace expectations through practical, customized and industry-informed training.
+
+I bring over 22 years of corporate experience across Hindustan Unilever, Himalaya Wellness, Indo National (Nippo), Piramal Pharma and P&G distribution, with experience in sales and marketing leadership, business development, distribution management, team development and performance improvement.
+
+Our proposed training framework can support students through the following focus areas:
+• Career Discovery & Planning: Understanding career pathways across industries and disciplines.
+• Employability & Corporate Readiness: Resume preparation, interviews, professional behaviour and recruitment readiness.
+• Communication & Presentation Skills: Developing clear, confident and effective professional communication.
+• Business & Industry Awareness: Understanding customers, markets, revenue generation and cross-industry career opportunities.
+• Leadership & Entrepreneurship: Strengthening teamwork, decision-making, ownership and entrepreneurial thinking.
+• Digital & AI Productivity: Exploring practical applications of modern tools in learning and professional work.
+
+The initiative can be adapted to individual departments, selected student cohorts or institution-wide programs. Delivery formats may include expert lectures, one-day workshops, multi-day training programs, structured skill-development modules and longer-term training engagements, subject to the institution's requirements and approval.
+
+Our methodology emphasizes practical learning through industry examples, case studies, role-plays, group activities and student assessments. We would be pleased to discuss measurable learning outcomes and a suitable delivery model aligned with your institution's priorities.
+
+I request an opportunity to present the proposal and explore how Wellthyfy can contribute to your student-development and employability initiatives.
+
+Thank you for your valuable time and consideration. I look forward to the opportunity to collaborate with your esteemed institution.
 
 ${CLOSING}`,
   },
   {
     key: TEMPLATE_KEYS.companySales,
-    name: 'Company — FMCG / OTC / Pharma sales teams',
-    segments: ['fmcg', 'otc', 'pharma'],
+    name: 'Companies — corporate wellness partnership',
+    segments: ['fmcg', 'otc', 'pharma', 'startup_b2b', 'other_company'],
     kind: 'first_contact',
-    subject: 'Customised Sales Training Proposal | {{organisationName}}',
+    subject:
+      'Corporate Wellness Partnership – Complimentary One-Day Employee Wellness Camp | {{organisationName}}',
     body: `${GREETING}
 
-Greetings from Wellthyfy Lifestyle Ventures.
+Greetings from Wellthyfy Lifestyle Ventures Pvt. Ltd., Puducherry!
 
-I am writing to explore customised sales capability-building programmes for {{organisationName}}. My experience spans frontline sales, territory management, distribution development, sales planning and team leadership across FMCG, consumer healthcare and pharma-related businesses.
+In today's demanding corporate environment, employee well-being is essential for building a healthy, motivated and productive workforce.
 
-{{#trainingNeed}}Based on the potential focus area — {{trainingNeed}} — {{/trainingNeed}}Possible modules include frontline sales effectiveness, territory and beat planning, distributor management, customer engagement, sales coaching, execution discipline and mid-level manager development.{{#programmeName}} A suitable programme would be "{{programmeName}}".{{/programmeName}} Programmes can be delivered as a one-day workshop, multi-day intervention or contract-based training engagement{{#durationFormat}} ({{durationFormat}}){{/durationFormat}}, tailored to your business priorities.
+At Wellthyfy, we believe employee wellness should go beyond physical fitness. Our integrated approach focuses on Physical Wellness, Mental & Emotional Well-being, Financial Wellness and Personal Development.
 
-{{#personalisationNote}}A relevant point for your organisation: {{personalisationNote}}
+We are pleased to introduce our Corporate Wellness & Employee Development Partnership Programme, offering customised wellness and development solutions for the employees of {{organisationName}}.
 
-{{/personalisationNote}}If useful, I would welcome a short discussion to understand your training needs and suggest a suitable format.
+Our Corporate Services
 
-${CLOSING}`,
+1. Physical Health & Wellness
+• Yoga, Nutrition & Lifestyle Management
+• Homoeopathy, Siddha, Ayurveda & Naturopathy
+• Physiotherapy, Reflexology & Alternative Therapies
+• Health Awareness & Wellness Camps
+
+2. Mental & Emotional Wellness
+• Psychological Counselling
+• Stress Management & Mindfulness
+• Emotional Wellness & Work-Life Balance
+• Meditation & Relaxation Sessions
+
+3. Financial Wellness
+• Personal Finance & Money Management
+• Financial Literacy & Investment Awareness
+• Savings, Budgeting & Financial Planning Education
+
+4. Employee Development
+• Communication & Leadership Skills
+• Motivation & Team Building
+• Sales, Marketing & Professional Development
+
+A Complimentary Initiative for Your Organisation
+As an introductory initiative, we are delighted to offer a ONE-DAY COMPLIMENTARY EMPLOYEE WELLNESS AWARENESS CAMP for up to 50 employees, including wellness awareness sessions, professional interaction and complimentary consultations, at absolutely no cost to your organisation.
+
+Our programmes are conducted by appropriately qualified and experienced therapists, healthcare professionals, trainers and coaches.
+
+Organisations interested in continuing the initiative can partner with Wellthyfy for regular weekly, monthly or annual programmes at mutually agreed, affordable professional fees.
+
+We would appreciate an opportunity to meet your HR or management team to discuss your requirements and explore a mutually beneficial association.
+
+Thank you for your time and consideration. We look forward to contributing towards a healthier and happier workplace.
+
+Warm regards,
+Team Wellthyfy
+Wellthyfy Lifestyle Ventures Pvt. Ltd.
+Mobile: 97519 45999
+Email: info@wellthyfy.in
+Website: www.wellthyfy.in
+Office: No. 34, First Floor, Kasthuribai Nagar, Vazhudhavur Road, Puducherry – 605009.
+Empowering Wellness, Wealthiness & Happiness
+
+{{optOutLine}}`,
   },
   {
     key: TEMPLATE_KEYS.companyStartup,
-    name: 'Company — Startup / B2B / Services',
-    segments: ['startup_b2b', 'other_company'],
+    name: 'Company — Startup / B2B / Services (retired: companies now use the wellness template)',
+    segments: [],
     kind: 'first_contact',
+    active: false,
     subject: 'Customised Sales & Business Development Training | {{organisationName}}',
     body: `${GREETING}
 

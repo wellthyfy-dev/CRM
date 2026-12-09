@@ -1,9 +1,8 @@
 import * as React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
-import { SENDER } from '@wellthyfy/shared';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/label';
 import { useAuth } from '@/lib/auth';
@@ -64,106 +63,108 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Wellthyfy Outreach CRM</CardTitle>
-          <CardDescription>{SENDER.tagline}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {!supabaseConfigured && (
-            <p className="mb-3 rounded-md bg-amber-100 p-2 text-xs text-amber-900">
-              Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (or
-              NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) in .env locally, or in Vercel env vars and redeploy.
-            </p>
-          )}
-          {session && !loading && authError && (
-            <div className="mb-3 rounded-md bg-red-100 p-2 text-xs text-red-800">
-              {authError}{' '}
-              <button className="underline" onClick={() => void signOut()}>
-                Sign out
-              </button>
-            </div>
-          )}
-          {mode === 'forgot' ? (
-            <form onSubmit={sendReset} className="grid gap-3">
-              <Field label="Email">
-                <Input
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </Field>
-              {resetSent ? (
-                <p className="rounded-md bg-emerald-50 p-2 text-xs text-emerald-900">
-                  If an account exists for {email}, a password reset link is on its way. Open it on this
-                  device.
-                </p>
-              ) : (
-                <Button type="submit" disabled={busy}>
-                  {busy ? 'Sending…' : 'Send reset link'}
-                </Button>
-              )}
-              {error && <p className="text-xs text-destructive">{error}</p>}
-              <button
-                type="button"
-                className="text-center text-xs text-muted-foreground underline"
-                onClick={() => switchMode('signin')}
-              >
-                Back to sign in
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={submit} className="grid gap-3">
-              <Field label="Email">
-                <Input
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </Field>
-              <Field label="Password">
-                <div className="relative">
-                  <Input
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </Field>
-              {error && <p className="text-xs text-destructive">{error}</p>}
-              <Button type="submit" disabled={busy}>
-                {busy ? 'Signing in…' : 'Sign in'}
+    <AuthLayout
+      title={mode === 'forgot' ? 'Reset your password' : 'Welcome back'}
+      description={
+        mode === 'forgot'
+          ? "Enter your email and we'll send you a link to choose a new password."
+          : 'Sign in to Wellthyfy Outreach CRM.'
+      }
+    >
+      <div>
+        {!supabaseConfigured && (
+          <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (or
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) in .env locally, or in Vercel env vars and redeploy.
+          </p>
+        )}
+        {session && !loading && authError && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+            {authError}{' '}
+            <button className="underline" onClick={() => void signOut()}>
+              Sign out
+            </button>
+          </div>
+        )}
+        {mode === 'forgot' ? (
+          <form onSubmit={sendReset} className="grid gap-4">
+            <Field label="Email">
+              <Input
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </Field>
+            {resetSent ? (
+              <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+                If an account exists for {email}, a password reset link is on its way. Open it on this device.
+              </p>
+            ) : (
+              <Button type="submit" size="lg" disabled={busy}>
+                {busy ? 'Sending…' : 'Send reset link'}
               </Button>
+            )}
+            {error && <p className="text-xs text-destructive">{error}</p>}
+            <button
+              type="button"
+              className="text-center text-xs font-medium text-primary hover:underline"
+              onClick={() => switchMode('signin')}
+            >
+              Back to sign in
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={submit} className="grid gap-4">
+            <Field label="Email">
+              <Input
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </Field>
+            <Field label="Password">
+              <div className="relative">
+                <Input
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </Field>
+            <div className="-mt-1 flex justify-end">
               <button
                 type="button"
-                className="text-center text-xs text-muted-foreground underline"
+                className="text-xs font-medium text-primary hover:underline"
                 onClick={() => switchMode('forgot')}
               >
                 Forgot password?
               </button>
-              <p className="text-center text-xs text-muted-foreground">Access is by invitation only.</p>
-            </form>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+            </div>
+            {error && <p className="text-xs text-destructive">{error}</p>}
+            <Button type="submit" size="lg" disabled={busy}>
+              {busy ? 'Signing in…' : 'Sign in'}
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">Access is by invitation only.</p>
+          </form>
+        )}
+      </div>
+    </AuthLayout>
   );
 }
 

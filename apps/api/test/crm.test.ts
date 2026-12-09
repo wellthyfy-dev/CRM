@@ -186,7 +186,7 @@ describe('drafting and approval', () => {
       .as('researcher')
       .post('/api/emails/render', { organisationId: org.id, contactId: c.id });
     expect(render.body.templateKey).toBe('COLLEGE_GENERAL');
-    expect(render.body.body).toContain('Dear Dr. T. Kannaiyan Sir/Madam,');
+    expect(render.body.body).toContain('Respected Dr. T. Kannaiyan,');
     expect(render.body.body.endsWith('simply reply STOP.')).toBe(true);
   });
 

@@ -1,4 +1,21 @@
 import Link from 'next/link';
+import {
+  ArrowRight,
+  BadgeCheck,
+  Building2,
+  CalendarClock,
+  CheckCircle2,
+  FileText,
+  Handshake,
+  Inbox,
+  Mail,
+  MailCheck,
+  PenLine,
+  Send,
+  Trophy,
+  UserCheck,
+  type LucideIcon,
+} from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bar,
@@ -44,21 +61,21 @@ interface Dashboard {
   };
 }
 
-const TILES: { key: keyof Dashboard['totals']; label: string }[] = [
-  { key: 'organisations', label: 'Organisations' },
-  { key: 'verifiedContacts', label: 'Verified contacts' },
-  { key: 'approved', label: 'Approved' },
-  { key: 'drafted', label: 'Drafted' },
-  { key: 'sent', label: 'Sent' },
-  { key: 'replied', label: 'Replied' },
-  { key: 'meetings', label: 'Meetings' },
-  { key: 'proposals', label: 'Proposals' },
-  { key: 'confirmed', label: 'Confirmed' },
+const TILES: { key: keyof Dashboard['totals']; label: string; icon: LucideIcon; tone: string }[] = [
+  { key: 'organisations', label: 'Organisations', icon: Building2, tone: 'bg-emerald-50 text-emerald-700' },
+  { key: 'verifiedContacts', label: 'Verified contacts', icon: UserCheck, tone: 'bg-sky-50 text-sky-700' },
+  { key: 'approved', label: 'Approved', icon: BadgeCheck, tone: 'bg-teal-50 text-teal-700' },
+  { key: 'drafted', label: 'Drafted', icon: PenLine, tone: 'bg-slate-100 text-slate-700' },
+  { key: 'sent', label: 'Sent', icon: Send, tone: 'bg-emerald-50 text-emerald-700' },
+  { key: 'replied', label: 'Replied', icon: MailCheck, tone: 'bg-amber-50 text-amber-700' },
+  { key: 'meetings', label: 'Meetings', icon: Handshake, tone: 'bg-violet-50 text-violet-700' },
+  { key: 'proposals', label: 'Proposals', icon: FileText, tone: 'bg-orange-50 text-orange-700' },
+  { key: 'confirmed', label: 'Confirmed', icon: Trophy, tone: 'bg-yellow-50 text-yellow-700' },
 ];
 
 // Single-hue sequential scale for the funnel; two categorical hues for the college/company split.
-const PRIMARY = '#0f766e';
-const SPLIT_COLORS = ['#0f766e', '#c2410c'];
+const PRIMARY = '#2e7d32';
+const SPLIT_COLORS = ['#2e7d32', '#c48a00'];
 
 function FollowUpList({ due }: { due: 'today' | 'overdue' }) {
   const q = useQuery({
@@ -98,6 +115,38 @@ function FollowUpList({ due }: { due: 'today' | 'overdue' }) {
   );
 }
 
+function ActionCard({
+  href,
+  icon: Icon,
+  count,
+  label,
+  tone,
+}: {
+  href: string;
+  icon: LucideIcon;
+  count: number;
+  label: string;
+  tone: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-center gap-4 rounded-xl border border-border/70 bg-card p-4 shadow-[0_1px_2px_rgba(16,40,24,0.04)] transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+    >
+      <div
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${tone}`}
+      >
+        <Icon className="h-5 w-5" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="text-2xl font-semibold leading-tight tabular-nums">{count}</div>
+        <div className="truncate text-sm text-muted-foreground">{label}</div>
+      </div>
+      <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+    </Link>
+  );
+}
+
 export function DashboardPage() {
   const { isAdmin } = useRole();
   const { data } = useQuery({ queryKey: ['dashboard'], queryFn: () => api<Dashboard>('/api/dashboard') });
@@ -116,36 +165,54 @@ export function DashboardPage() {
   return (
     <div className="grid gap-4">
       <PageHeader title="Dashboard" description="Outreach at a glance (SAMPLE- records excluded)" />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-9">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {isAdmin && (
+          <ActionCard
+            href="/approvals"
+            icon={CheckCircle2}
+            count={data.emails.pendingApproval}
+            label="awaiting approval"
+            tone="from-emerald-600 to-green-700"
+          />
+        )}
+        <ActionCard
+          href="/replies"
+          icon={Inbox}
+          count={data.replies.unhandled}
+          label="replies need attention"
+          tone="from-amber-500 to-orange-600"
+        />
+        <ActionCard
+          href="/organisations?due=today"
+          icon={CalendarClock}
+          count={data.followUps.dueToday}
+          label="follow-ups due today"
+          tone="from-sky-500 to-blue-600"
+        />
+        <ActionCard
+          href="/organisations?due=overdue"
+          icon={Mail}
+          count={data.followUps.overdue}
+          label="overdue"
+          tone="from-rose-500 to-red-600"
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-9">
         {TILES.map((t) => (
-          <Card key={t.key}>
-            <CardContent className="pt-4">
-              <div className="text-xs text-muted-foreground">{t.label}</div>
-              <div className="text-2xl font-semibold tabular-nums" data-testid={`tile-${t.key}`}>
-                {data.totals[t.key]}
+          <Card key={t.key} className="transition-shadow hover:shadow-md">
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${t.tone}`}>
+                <t.icon className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="truncate text-xs text-muted-foreground">{t.label}</div>
+                <div className="text-xl font-semibold tabular-nums" data-testid={`tile-${t.key}`}>
+                  {data.totals[t.key]}
+                </div>
               </div>
             </CardContent>
           </Card>
         ))}
-      </div>
-      <div className="flex flex-wrap gap-3 text-sm">
-        {isAdmin && (
-          <Link href="/approvals" className="rounded-md border bg-card px-3 py-2 hover:bg-accent">
-            {data.emails.pendingApproval} awaiting approval
-          </Link>
-        )}
-        <Link href="/replies" className="rounded-md border bg-card px-3 py-2 hover:bg-accent">
-          {data.replies.unhandled} replies need attention
-        </Link>
-        <Link href="/organisations?due=today" className="rounded-md border bg-card px-3 py-2 hover:bg-accent">
-          {data.followUps.dueToday} follow-ups due today
-        </Link>
-        <Link
-          href="/organisations?due=overdue"
-          className="rounded-md border bg-card px-3 py-2 hover:bg-accent"
-        >
-          {data.followUps.overdue} overdue
-        </Link>
       </div>
       <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
         <Card>
@@ -197,13 +264,24 @@ export function DashboardPage() {
           <CardHeader>
             <CardTitle>By segment</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-1 text-sm">
-            {segments.map((s) => (
-              <div key={s.segment} className="flex justify-between">
-                <span>{s.label}</span>
-                <span className="tabular-nums">{s.count}</span>
-              </div>
-            ))}
+          <CardContent className="grid gap-2.5 text-sm">
+            {segments.map((s) => {
+              const max = Math.max(1, ...segments.map((x) => x.count));
+              return (
+                <div key={s.segment} className="grid gap-1">
+                  <div className="flex justify-between">
+                    <span>{s.label}</span>
+                    <span className="font-medium tabular-nums">{s.count}</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${(s.count / max) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
       </div>

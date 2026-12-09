@@ -69,8 +69,8 @@ function Rate({ label, value }: { label: string; value: string }) {
 }
 
 // Two-series monthly chart: categorical pair consistent with the dashboard split colours.
-const SENT = '#0f766e';
-const REPLIES = '#c2410c';
+const SENT = '#2e7d32';
+const REPLIES = '#c48a00';
 
 export function ReportsPage() {
   const { data } = useQuery({ queryKey: ['reports'], queryFn: () => api<Reports>('/api/reports') });

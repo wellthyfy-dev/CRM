@@ -2,7 +2,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuthLayout } from '@/components/layout/AuthLayout';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/label';
 import { useAuth } from '@/lib/auth';
@@ -84,7 +84,7 @@ export function ResetPasswordPage() {
           />
         </Field>
         {error && <p className="text-xs text-destructive">{error}</p>}
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" size="lg" disabled={busy}>
           {busy ? 'Saving…' : 'Set password'}
         </Button>
       </form>
@@ -92,14 +92,8 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Set a new password</CardTitle>
-          <CardDescription>Wellthyfy Outreach CRM</CardDescription>
-        </CardHeader>
-        <CardContent>{body}</CardContent>
-      </Card>
-    </div>
+    <AuthLayout title="Set a new password" description="Choose a password for Wellthyfy Outreach CRM.">
+      {body}
+    </AuthLayout>
   );
 }

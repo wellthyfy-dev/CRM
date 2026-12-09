@@ -213,6 +213,7 @@ export const OOO_SHIFT_DAYS = 7;
 export const TEMPLATE_KEYS = {
   collegeGeneral: 'COLLEGE_GENERAL',
   collegeMba: 'COLLEGE_MBA',
+  collegeUniversity: 'COLLEGE_UNIVERSITY',
   companySales: 'COMPANY_SALES',
   companyStartup: 'COMPANY_STARTUP',
   followUp1: 'FOLLOW_UP_1',
