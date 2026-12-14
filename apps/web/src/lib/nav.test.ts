@@ -5,9 +5,9 @@ describe('role-aware navigation', () => {
   it('admins see everything', () => {
     expect(navFor('admin').map((i) => i.label)).toEqual([
       'Dashboard',
+      'Discovery',
       'Organisations',
       'Pipeline',
-      'Discovery',
       'Approvals',
       'Emails',
       'Queue',
