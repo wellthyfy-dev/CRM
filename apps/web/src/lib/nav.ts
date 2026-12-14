@@ -33,8 +33,6 @@ const ALL: Role[] = ['admin', 'researcher', 'viewer'];
 
 export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ALL, group: 'Overview' },
-  { to: '/organisations', label: 'Organisations', icon: Building2, roles: ALL, group: 'Prospecting' },
-  { to: '/pipeline', label: 'Pipeline', icon: KanbanSquare, roles: ALL, group: 'Prospecting' },
   {
     to: '/discovery',
     label: 'Discovery',
@@ -42,6 +40,8 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ['admin', 'researcher'],
     group: 'Prospecting',
   },
+  { to: '/organisations', label: 'Organisations', icon: Building2, roles: ALL, group: 'Prospecting' },
+  { to: '/pipeline', label: 'Pipeline', icon: KanbanSquare, roles: ALL, group: 'Prospecting' },
   { to: '/approvals', label: 'Approvals', icon: CheckSquare, roles: ['admin'], group: 'Outreach' },
   { to: '/emails', label: 'Emails', icon: Mail, roles: ALL, group: 'Outreach' },
   { to: '/queue', label: 'Queue', icon: ListOrdered, roles: ['admin'], group: 'Outreach' },
