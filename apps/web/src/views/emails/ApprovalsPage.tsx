@@ -12,6 +12,9 @@ import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
 import type { ApprovalItem } from '@/lib/types';
 
+/** The API accepts at most this many ids per bulk approval. */
+const MAX_BULK = 200;
+
 export function ApprovalsPage() {
   const qc = useQueryClient();
   const toast = useToast();
@@ -60,9 +63,12 @@ export function ApprovalsPage() {
         failed.length ? 'error' : 'success',
       );
     },
+    onError: (e) => toast((e as Error).message, 'error'),
   });
   const items = list.data ?? [];
   const chosen = items.filter((i) => selected.has(i.email.id));
+  const selectable = items.slice(0, MAX_BULK);
+  const allSelected = selectable.length > 0 && selectable.every((i) => selected.has(i.email.id));
 
   return (
     <div>
@@ -70,9 +76,21 @@ export function ApprovalsPage() {
         title="Approvals"
         description="Nothing is emailed without your approval. Review each email beside its contact, source and research."
         actions={
-          <Button disabled={selected.size === 0} onClick={() => setBulkOpen(true)}>
-            Approve selected ({selected.size})
-          </Button>
+          <>
+            {items.length > 0 && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setSelected(allSelected ? new Set() : new Set(selectable.map((i) => i.email.id)))
+                }
+              >
+                {allSelected ? 'Clear selection' : `Select all (${selectable.length})`}
+              </Button>
+            )}
+            <Button disabled={chosen.length === 0} onClick={() => setBulkOpen(true)}>
+              Approve selected ({chosen.length})
+            </Button>
+          </>
         }
       />
       {items.length === 0 && <EmptyState>No emails are waiting for approval.</EmptyState>}

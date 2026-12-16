@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import {
+  DISTRICTS_BY_STATE,
+  INDIAN_STATES,
   ORG_TYPE_LABELS,
   ORG_TYPES,
   SEGMENT_LABELS,
@@ -37,6 +39,9 @@ interface RunDetail extends RunSummary {
   results: DiscoveryCandidate[];
 }
 
+/** Select value that switches the district field to free text. */
+const OTHER_CITY = '__other__';
+
 export function DiscoveryPage() {
   const qc = useQueryClient();
   const toast = useToast();
@@ -48,6 +53,7 @@ export function DiscoveryPage() {
     keywords: '',
     maxResults: 20,
   });
+  const [customCity, setCustomCity] = React.useState(false);
   const [runId, setRunId] = React.useState<string | null>(null);
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const [queueResearch, setQueueResearch] = React.useState(false);
@@ -145,11 +151,50 @@ export function DiscoveryPage() {
               </Select>
             </Field>
             <Field label="State">
-              <Input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
+              <Select
+                value={form.state}
+                onChange={(e) => {
+                  setForm({ ...form, state: e.target.value, city: '' });
+                  setCustomCity(false);
+                }}
+              >
+                {INDIAN_STATES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </Select>
             </Field>
-            <Field label="District / city">
-              <Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-            </Field>
+            <div className="grid content-start gap-1.5">
+              <Field label="District / city">
+                <Select
+                  value={customCity ? OTHER_CITY : form.city}
+                  onChange={(e) => {
+                    const other = e.target.value === OTHER_CITY;
+                    setCustomCity(other);
+                    setForm({ ...form, city: other ? '' : e.target.value });
+                  }}
+                >
+                  <option value="">All districts</option>
+                  {(DISTRICTS_BY_STATE[form.state] ?? []).map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                  <option value={OTHER_CITY}>Other (type a name)…</option>
+                </Select>
+              </Field>
+              {customCity && (
+                <Input
+                  autoFocus
+                  required
+                  aria-label="Other district or city"
+                  placeholder="e.g. Karaikudi"
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                />
+              )}
+            </div>
             <Field label="Keywords">
               <Input
                 value={form.keywords}
